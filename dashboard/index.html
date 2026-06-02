@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Renewal Alert Agent — FlowSync</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+        integrity="sha256-oWAQAKlq7TBggJf9HJnNIOtANJPO9z5I4XEDxfVyU0="
+        crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg:       #0D1117;
+  --surface:  #161B22;
+  --surface2: #1C2330;
+  --border:   #30363D;
+  --text:     #E6EDF3;
+  --muted:    #8B949E;
+  --cyan:     #00D4FF;
+  --purple:   #A855F7;
+  --green:    #00FF94;
+  --amber:    #F59E0B;
+  --red:      #FF4757;
+  --blue:     #3B82F6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+a{color:var(--cyan)}
+
+/* ── Header ── */
+header{padding:18px 28px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--cyan),var(--purple));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-size:1.1rem;font-weight:700;color:var(--text)}
+.logo-sub{font-size:.75rem;color:var(--muted)}
+.header-meta{font-size:.8rem;color:var(--muted)}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:600;margin-left:6px}
+.badge-critical{background:#ff47572a;color:var(--red);border:1px solid var(--red)}
+.badge-live{background:#00ff942a;color:var(--green);border:1px solid var(--green)}
+
+/* ── Tabs ── */
+.tab-bar{display:flex;gap:4px;padding:12px 28px 0;background:var(--surface);
+  border-bottom:1px solid var(--border)}
+.tab-btn{padding:9px 20px;border:none;border-bottom:3px solid transparent;background:none;
+  color:var(--muted);font-size:.9rem;cursor:pointer;transition:.2s;border-radius:6px 6px 0 0}
+.tab-btn:hover{color:var(--text);background:var(--surface2)}
+.tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan);background:var(--surface2)}
+.tab-panel{display:none;padding:24px 28px}
+.tab-panel.active{display:block}
+
+/* ── KPI Grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px 18px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.cyan::before{background:var(--cyan)}
+.kpi-card.red::before{background:var(--red)}
+.kpi-card.amber::before{background:var(--amber)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.purple::before{background:var(--purple)}
+.kpi-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-value{font-size:1.7rem;font-weight:700;line-height:1}
+.kpi-sub{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+/* ── Sections ── */
+.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.section-grid.thirds{grid-template-columns:1fr 1fr 1fr}
+.section-grid.wide{grid-template-columns:2fr 1fr}
+@media(max-width:900px){.section-grid,.section-grid.thirds,.section-grid.wide{grid-template-columns:1fr}}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+.chart-card h3{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.chart-card h3 span{font-size:1rem}
+.chart-wrap{position:relative;height:240px}
+.chart-wrap.tall{height:300px}
+.chart-wrap.short{height:180px}
+
+/* ── Alert Table ── */
+.alert-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-size:.8rem;cursor:pointer;transition:.15s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--cyan);color:var(--cyan)}
+.filter-btn.active{background:#00d4ff15}
+table.alert-table{width:100%;border-collapse:collapse;font-size:.82rem}
+table.alert-table th{padding:8px 10px;text-align:left;color:var(--muted);
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:1px solid var(--border);background:var(--surface)}
+table.alert-table td{padding:8px 10px;border-bottom:1px solid var(--border)28;vertical-align:top}
+table.alert-table tr:hover td{background:var(--surface2)}
+.sev-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;
+  border-radius:999px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.sev-CRITICAL{background:#ff47572a;color:var(--red);border:1px solid #ff475740}
+.sev-HIGH{background:#f59e0b2a;color:var(--amber);border:1px solid #f59e0b40}
+.sev-MEDIUM{background:#a855f72a;color:var(--purple);border:1px solid #a855f740}
+.sev-LOW{background:#00d4ff2a;color:var(--cyan);border:1px solid #00d4ff40}
+.type-pill{display:inline-block;padding:1px 7px;border-radius:4px;
+  font-size:.68rem;background:var(--surface2);color:var(--muted)}
+
+/* ── Renewal Timeline ── */
+.renewal-grid{display:grid;gap:8px}
+.renewal-card{background:var(--surface2);border-radius:8px;padding:10px 14px;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  border-left:4px solid var(--border)}
+.renewal-card.CRITICAL{border-left-color:var(--red)}
+.renewal-card.HIGH{border-left-color:var(--amber)}
+.renewal-card.MEDIUM{border-left-color:var(--purple)}
+.renewal-card.LOW{border-left-color:var(--cyan)}
+.days-badge{text-align:center;min-width:48px}
+.days-num{font-size:1.3rem;font-weight:700;line-height:1}
+.days-label{font-size:.65rem;color:var(--muted)}
+.renewal-vendor{font-weight:600;font-size:.88rem}
+.renewal-product{font-size:.75rem;color:var(--muted)}
+.renewal-meta{text-align:right;font-size:.75rem;color:var(--muted)}
+.auto-chip{background:#f59e0b2a;color:var(--amber);padding:2px 6px;
+  border-radius:4px;font-size:.65rem;font-weight:600}
+
+/* ── Progress bars ── */
+.util-bar-wrap{display:flex;flex-direction:column;gap:8px}
+.util-row{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center}
+.util-label{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.util-track{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.util-fill{height:100%;border-radius:999px;transition:.4s}
+.util-pct{font-size:.75rem;color:var(--muted);text-align:right}
+
+/* ── Section header ── */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-head h2{font-size:1.1rem;font-weight:700}
+.section-head p{font-size:.8rem;color:var(--muted);margin-top:2px}
+.count-chip{background:var(--surface2);border:1px solid var(--border);
+  padding:3px 10px;border-radius:999px;font-size:.75rem;color:var(--muted)}
+
+/* ── Full-width card ── */
+.full-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔔</div>
+    <div>
+      <div class="logo-text">Software Renewal Alert Agent</div>
+      <div class="logo-sub">FlowSync · SaaS Portfolio Manager</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    Ref Date: Jun 1, 2026
+    <span class="badge badge-critical">6 CRITICAL</span>
+    <span class="badge badge-live">● Live</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('alerts',this)">🚨 Alerts (77)</button>
+  <button class="tab-btn" onclick="switchTab('renewals',this)">📅 Renewals (15)</button>
+  <button class="tab-btn" onclick="switchTab('spend',this)">💰 Spend</button>
+  <button class="tab-btn" onclick="switchTab('utilization',this)">📊 Utilization</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ ALERTS TAB -->
+<div id="tab-alerts" class="tab-panel active">
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">Critical</div>
+      <div class="kpi-value" style="color:var(--red)">6</div>
+      <div class="kpi-sub">Immediate action required</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">High</div>
+      <div class="kpi-value" style="color:var(--amber)">12</div>
+      <div class="kpi-sub">Review within 24 hrs</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Medium</div>
+      <div class="kpi-value" style="color:var(--purple)">27</div>
+      <div class="kpi-sub">Review this week</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Low</div>
+      <div class="kpi-value" style="color:var(--cyan)">32</div>
+      <div class="kpi-sub">On watch list</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Total Alerts</div>
+      <div class="kpi-value" style="color:var(--green)">77</div>
+      <div class="kpi-sub">Across 84 contracts</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Annual Waste</div>
+      <div class="kpi-value" style="color:var(--amber)">$150K</div>
+      <div class="kpi-sub">In unused licenses</div>
+    </div>
+  </div>
+
+  <div class="section-grid wide">
+    <div class="chart-card">
+      <h3><span>🔥</span> Alert Severity Breakdown</h3>
+      <div class="chart-wrap">
+        <canvas id="chartAlertBar"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><span>🎯</span> By Type</h3>
+      <div class="chart-wrap">
+        <canvas id="chartAlertType"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="section-head" style="margin-bottom:12px">
+      <div>
+        <h2>Active Alert Feed</h2>
+        <p>Sorted by severity. Click filters to narrow view.</p>
+      </div>
+      <span class="count-chip" id="alertCount">Showing 20 of 77</span>
+    </div>
+    <div class="alert-filters">
+      <button class="filter-btn active" onclick="filterAlerts('ALL',this)">All (77)</button>
+      <button class="filter-btn" onclick="filterAlerts('CRITICAL',this)">🔴 Critical (6)</button>
+      <button class="filter-btn" onclick="filterAlerts('HIGH',this)">🟡 High (12)</button>
+      <button class="filter-btn" onclick="filterAlerts('MEDIUM',this)">🟣 Medium (27)</button>
+      <button class="filter-btn" onclick="filterAlerts('LOW',this)">🔵 Low (32)</button>
+      <button class="filter-btn" onclick="filterAlerts('RENEWAL',this)">📅 Renewal</button>
+      <button class="filter-btn" onclick="filterAlerts('SPEND_VARIANCE',this)">💸 Spend</button>
+      <button class="filter-btn" onclick="filterAlerts('UTILIZATION',this)">📊 Utilization</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="alert-table" id="alertTable">
+      <thead><tr>
+        <th>Severity</th><th>Type</th><th>Vendor</th><th>Product</th>
+        <th>Message</th><th>Days</th><th>Annual $</th><th>Owner</th>
+      </tr></thead>
+      <tbody id="alertBody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ RENEWALS TAB -->
+<div id="tab-renewals" class="tab-panel">
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">Renewing in 7 Days</div>
+      <div class="kpi-value" style="color:var(--red)">3</div>
+      <div class="kpi-sub">Salesforce suite — all auto-renew</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Renewing in 30 Days</div>
+      <div class="kpi-value" style="color:var(--amber)">7</div>
+      <div class="kpi-sub">Including 5 auto-renew contracts</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">31–60 Days</div>
+      <div class="kpi-value" style="color:var(--purple)">4</div>
+      <div class="kpi-sub">Zoho CRM + Datadog suite</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">61–90 Days</div>
+      <div class="kpi-value" style="color:var(--cyan)">4</div>
+      <div class="kpi-sub">PagerDuty, New Relic, Splunk, Grafana</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Value at Risk (30d)</div>
+      <div class="kpi-value" style="color:var(--red)">$161K</div>
+      <div class="kpi-sub">Annual value renewing in 30 days</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Auto-Renew Risk (90d)</div>
+      <div class="kpi-value" style="color:var(--amber)">15</div>
+      <div class="kpi-sub">Contracts with auto-renew active</div>
+    </div>
+  </div>
+
+  <div class="section-grid wide">
+    <div class="chart-card">
+      <h3><span>📅</span> Days to Renewal (Next 90 Days)</h3>
+      <div class="chart-wrap">
+        <canvas id="chartRenewalBar"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><span>⚠️</span> Value by Window</h3>
+      <div class="chart-wrap">
+        <canvas id="chartRenewalValue"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="section-head" style="margin-bottom:12px">
+      <h2>90-Day Renewal Calendar</h2>
+      <span class="count-chip">15 contracts</span>
+    </div>
+    <div class="renewal-grid" id="renewalList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ SPEND TAB -->
+<div id="tab-spend" class="tab-panel">
+  <div class="kpi-grid">
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Total Annual Spend</div>
+      <div class="kpi-value" style="color:var(--cyan)">$2.46M</div>
+      <div class="kpi-sub">84 contracts · 24 mo history</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Monthly Forecast (May '26)</div>
+      <div class="kpi-value" style="color:var(--green)">$216K</div>
+      <div class="kpi-sub">Budget baseline</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Monthly Actual (May '26)</div>
+      <div class="kpi-value" style="color:var(--amber)">$224K</div>
+      <div class="kpi-sub">+3.3% over budget</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">YTD Overspend</div>
+      <div class="kpi-value" style="color:var(--red)">+$174K</div>
+      <div class="kpi-sub">vs forecast Jan–May 2026</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">6-Mo Forecast (P50)</div>
+      <div class="kpi-value" style="color:var(--purple)">$1.35M</div>
+      <div class="kpi-sub">Jun–Nov 2026</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Largest Vendor</div>
+      <div class="kpi-value" style="font-size:1.2rem">SAP</div>
+      <div class="kpi-sub">$288K/yr · ERP</div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:18px">
+    <h3><span>📈</span> Monthly Spend — Actuals vs Forecast (Jun 2024 – May 2026)</h3>
+    <div class="chart-wrap tall">
+      <canvas id="chartSpendLine"></canvas>
+    </div>
+  </div>
+
+  <div class="section-grid">
+    <div class="chart-card">
+      <h3><span>🏆</span> Top 10 Vendors by Annual Spend</h3>
+      <div class="chart-wrap tall">
+        <canvas id="chartTopVendors"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><span>🍩</span> Spend by Category</h3>
+      <div class="chart-wrap tall">
+        <canvas id="chartCategory"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3><span>🔮</span> 6-Month Spend Forecast (Jun – Nov 2026) — P10 / P50 / P90</h3>
+    <div class="chart-wrap">
+      <canvas id="chartForecast"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ UTILIZATION TAB -->
+<div id="tab-utilization" class="tab-panel">
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Avg Utilization</div>
+      <div class="kpi-value" style="color:var(--green)">83.5%</div>
+      <div class="kpi-sub">Portfolio-wide</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Annual Waste</div>
+      <div class="kpi-value" style="color:var(--amber)">$150K</div>
+      <div class="kpi-sub">In unused seats</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Critical Underuse</div>
+      <div class="kpi-value" style="color:var(--red)">1</div>
+      <div class="kpi-sub">Below 30% utilization</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">High Underuse</div>
+      <div class="kpi-value" style="color:var(--amber)">5</div>
+      <div class="kpi-sub">30–50% utilization</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Top Waste Source</div>
+      <div class="kpi-value" style="font-size:1.1rem">Salesforce</div>
+      <div class="kpi-sub">$28.5K/yr wasted</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Well-Utilized (&gt;90%)</div>
+      <div class="kpi-value" style="color:var(--green)">44</div>
+      <div class="kpi-sub">Out of 84 contracts</div>
+    </div>
+  </div>
+
+  <div class="section-grid">
+    <div class="chart-card">
+      <h3><span>🗂️</span> Utilization Distribution</h3>
+      <div class="chart-wrap">
+        <canvas id="chartUtilDist"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><span>🗑️</span> Top 10 Vendors by Annual Waste Cost</h3>
+      <div class="chart-wrap">
+        <canvas id="chartWaste"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="section-head" style="margin-bottom:14px">
+      <h2>License Utilization — Underperforming Contracts</h2>
+      <span class="count-chip">16 flagged</span>
+    </div>
+    <div class="util-bar-wrap" id="utilBars"></div>
+  </div>
+</div>
+
+<script>
+// ── Embedded Data ────────────────────────────────────────────────────────────
+const MONTHS = ['Jun 24','Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24',
+  'Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25',
+  'Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26'];
+
+const MONTHLY_FC = [205049,205049,205049,206689,206689,206689,208330,208330,208330,
+  209970,209970,209970,211611,211611,211611,213251,213251,213251,214891,214891,
+  214891,216532,216532,216532];
+
+const MONTHLY_AC = [207646,208826,211879,211744,213542,213189,214823,214718,211382,
+  219776,215613,215241,216291,216256,215179,221364,219232,220511,219937,220886,
+  220331,222541,220926,223693];
+
+const FC_MONTHS = ['Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26'];
+const FC_P10 = [206353,206908,207462,208017,208572,209127];
+const FC_P50 = [224296,224899,225503,226106,226709,227312];
+const FC_P90 = [242240,242891,243543,244194,244845,245497];
+
+const TOP_VENDORS = ['SAP S/4HANA','AWS Cloud','Workday HCM','Snowflake','Splunk Cloud',
+  'Datadog Infra','GCP Cloud','Marketo','Gainsight NXT','Salesforce Sales'];
+const TOP_VENDOR_SPEND = [288000,222000,216000,168000,144000,102000,76800,67200,57600,51300];
+
+const CATEGORY_LABELS = ['Cloud Infra','ERP','HR Mgmt','Data Warehouse','SIEM/Log',
+  'Mktg Auto','Monitoring','Cust Success'];
+const CATEGORY_SPEND = [349200,288000,222930,168000,144000,126000,102000,100800];
+
+const ALERTS = [{"severity":"CRITICAL","type":"RENEWAL","vendor":"Salesforce","product":"Sales Cloud","message":"Salesforce Sales Cloud renews in 3 days ($51,300/yr) ⚠ AUTO-RENEW LOCKED","days":3,"value":51300,"dept":"Sales","owner":"alice@flowsync.io"},{"severity":"CRITICAL","type":"RENEWAL","vendor":"Salesforce","product":"Service Cloud","message":"Salesforce Service Cloud renews in 5 days ($19,200/yr) ⚠ AUTO-RENEW LOCKED","days":5,"value":19200,"dept":"Support","owner":"bob@flowsync.io"},{"severity":"CRITICAL","type":"RENEWAL","vendor":"Salesforce","product":"Marketing Cloud","message":"Salesforce Marketing Cloud renews in 7 days ($48,000/yr) ⚠ AUTO-RENEW LOCKED","days":7,"value":48000,"dept":"Marketing","owner":"bob@flowsync.io"},{"severity":"CRITICAL","type":"SPEND_VARIANCE","vendor":"Snyk","product":"Team","message":"Snyk Team is 35.3% over budget this month","days":null,"value":7500,"dept":"Engineering","owner":"frank@flowsync.io"},{"severity":"CRITICAL","type":"SPEND_VARIANCE","vendor":"Figma","product":"Organization","message":"Figma Organization is 43.0% over budget this month","days":null,"value":13500,"dept":"Design","owner":"bob@flowsync.io"},{"severity":"CRITICAL","type":"UTILIZATION","vendor":"Calendly","product":"Teams","message":"Calendly Teams utilization at 24% — $1,824/yr in unused seats","days":null,"value":2400,"dept":"All","owner":"eve@flowsync.io"},{"severity":"HIGH","type":"RENEWAL","vendor":"HubSpot","product":"Sales Hub Pro","message":"HubSpot Sales Hub Pro renews in 12 days ($19,440/yr) ⚠ AUTO-RENEW LOCKED","days":12,"value":19440,"dept":"Sales","owner":"frank@flowsync.io"},{"severity":"HIGH","type":"RENEWAL","vendor":"HubSpot","product":"Marketing Hub Pro","message":"HubSpot Marketing Hub Pro renews in 18 days ($10,800/yr) ⚠ AUTO-RENEW LOCKED","days":18,"value":10800,"dept":"Marketing","owner":"alice@flowsync.io"},{"severity":"HIGH","type":"RENEWAL","vendor":"HubSpot","product":"Service Hub","message":"HubSpot Service Hub renews in 25 days ($6,000/yr) ⚠ AUTO-RENEW LOCKED","days":25,"value":6000,"dept":"Support","owner":"david@flowsync.io"},{"severity":"HIGH","type":"RENEWAL","vendor":"Pipedrive","product":"Sales CRM Advanced","message":"Pipedrive Sales CRM Advanced renews in 29 days ($7,200/yr)","days":29,"value":7200,"dept":"Sales","owner":"alice@flowsync.io"},{"severity":"HIGH","type":"SPEND_VARIANCE","vendor":"Intercom","product":"Support","message":"Intercom Support is 24.8% over budget this month","days":null,"value":33600,"dept":"Support","owner":"frank@flowsync.io"},{"severity":"HIGH","type":"SPEND_VARIANCE","vendor":"Retool","product":"Team","message":"Retool Team is 22.0% over budget this month","days":null,"value":4800,"dept":"Engineering","owner":"frank@flowsync.io"},{"severity":"HIGH","type":"SPEND_VARIANCE","vendor":"Dovetail","product":"Team","message":"Dovetail Team is 26.2% over budget this month","days":null,"value":2880,"dept":"Product","owner":"alice@flowsync.io"},{"severity":"HIGH","type":"UTILIZATION","vendor":"Salesforce","product":"Sales Cloud","message":"Salesforce Sales Cloud utilization at 44% — $28,500/yr in unused seats","days":null,"value":51300,"dept":"Sales","owner":"alice@flowsync.io"},{"severity":"HIGH","type":"UTILIZATION","vendor":"HubSpot","product":"Service Hub","message":"HubSpot Service Hub utilization at 40% — $3,600/yr in unused seats","days":null,"value":6000,"dept":"Support","owner":"david@flowsync.io"},{"severity":"HIGH","type":"UTILIZATION","vendor":"Jira","product":"Software Standard","message":"Jira Software Standard utilization at 33% — $3,912/yr in unused seats","days":null,"value":5868,"dept":"Engineering","owner":"david@flowsync.io"},{"severity":"HIGH","type":"UTILIZATION","vendor":"Confluence","product":"Standard","message":"Confluence Standard utilization at 32% — $2,829/yr in unused seats","days":null,"value":4140,"dept":"Engineering","owner":"alice@flowsync.io"},{"severity":"HIGH","type":"UTILIZATION","vendor":"Zendesk","product":"Suite Growth","message":"Zendesk Suite Growth utilization at 40% — $9,612/yr in unused seats","days":null,"value":16020,"dept":"Support","owner":"carol@flowsync.io"},{"severity":"MEDIUM","type":"RENEWAL","vendor":"Zoho CRM","product":"Enterprise","message":"Zoho CRM Enterprise renews in 35 days ($3,840/yr)","days":35,"value":3840,"dept":"Sales","owner":"bob@flowsync.io"},{"severity":"MEDIUM","type":"RENEWAL","vendor":"Datadog","product":"Infrastructure","message":"Datadog Infrastructure renews in 42 days ($102,000/yr)","days":42,"value":102000,"dept":"Engineering","owner":"eve@flowsync.io"}];
+
+const RENEWALS = [{"vendor":"Salesforce","product":"Sales Cloud","days":3,"value":51300,"auto":true,"notice":30,"severity":"CRITICAL","dept":"Sales"},{"vendor":"Salesforce","product":"Service Cloud","days":5,"value":19200,"auto":true,"notice":30,"severity":"CRITICAL","dept":"Support"},{"vendor":"Salesforce","product":"Marketing Cloud","days":7,"value":48000,"auto":true,"notice":14,"severity":"CRITICAL","dept":"Marketing"},{"vendor":"HubSpot","product":"Sales Hub Pro","days":12,"value":19440,"auto":true,"notice":30,"severity":"HIGH","dept":"Sales"},{"vendor":"HubSpot","product":"Marketing Hub Pro","days":18,"value":10800,"auto":true,"notice":30,"severity":"HIGH","dept":"Marketing"},{"vendor":"HubSpot","product":"Service Hub","days":25,"value":6000,"auto":true,"notice":30,"severity":"HIGH","dept":"Support"},{"vendor":"Pipedrive","product":"Sales CRM Advanced","days":29,"value":7200,"auto":true,"notice":14,"severity":"HIGH","dept":"Sales"},{"vendor":"Zoho CRM","product":"Enterprise","days":35,"value":3840,"auto":true,"notice":30,"severity":"MEDIUM","dept":"Sales"},{"vendor":"Datadog","product":"Infrastructure","days":42,"value":102000,"auto":true,"notice":30,"severity":"MEDIUM","dept":"Engineering"},{"vendor":"Datadog","product":"APM","days":55,"value":38400,"auto":true,"notice":14,"severity":"MEDIUM","dept":"Engineering"},{"vendor":"Datadog","product":"Log Management","days":58,"value":18000,"auto":true,"notice":30,"severity":"MEDIUM","dept":"Engineering"},{"vendor":"PagerDuty","product":"Business","days":65,"value":6300,"auto":true,"notice":30,"severity":"LOW","dept":"Engineering"},{"vendor":"New Relic","product":"Full Platform","days":72,"value":21600,"auto":true,"notice":30,"severity":"LOW","dept":"Engineering"},{"vendor":"Splunk","product":"Cloud","days":80,"value":144000,"auto":true,"notice":30,"severity":"LOW","dept":"Security"},{"vendor":"Grafana","product":"Cloud Pro","days":85,"value":4800,"auto":true,"notice":14,"severity":"LOW","dept":"Engineering"}];
+
+const WASTE_VENDORS = [["Salesforce Sales Cloud",28500],["Gong Platform",10800],["Zendesk Suite Growth",9612],["Microsoft 365 Business Premium",7656],["Google Workspace Business Plus",7344],["Outreach Standard",6000],["Zoom Business",5760],["Salesforce Service Cloud",4800],["Slack Business+",4320],["Jira Software Standard",3912]];
+
+const UTIL_ROWS = [
+  {label:'Calendly Teams',rate:24,severity:'CRITICAL'},
+  {label:'Salesforce Sales Cloud',rate:44,severity:'HIGH'},
+  {label:'HubSpot Service Hub',rate:40,severity:'HIGH'},
+  {label:'Jira Software Standard',rate:33,severity:'HIGH'},
+  {label:'Confluence Standard',rate:32,severity:'HIGH'},
+  {label:'Zendesk Suite Growth',rate:40,severity:'HIGH'},
+  {label:'Asana Business',rate:55,severity:'MEDIUM'},
+  {label:'Monday.com Pro',rate:58,severity:'MEDIUM'},
+  {label:'Tableau Creator',rate:60,severity:'MEDIUM'},
+  {label:'Outreach Standard',rate:50,severity:'HIGH'},
+  {label:'Adobe Creative Teams',rate:63,severity:'MEDIUM'},
+  {label:'Figma Organization',rate:67,severity:'MEDIUM'},
+];
+
+// ── Colors ────────────────────────────────────────────────────────────────────
+const C = {
+  cyan:'#00D4FF', purple:'#A855F7', green:'#00FF94',
+  amber:'#F59E0B', red:'#FF4757', blue:'#3B82F6',
+  surface:'#1C2330', border:'#30363D', muted:'#8B949E'
+};
+const SEV_COLORS = {CRITICAL:C.red, HIGH:C.amber, MEDIUM:C.purple, LOW:C.cyan};
+
+const chartDefaults = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#8B949E',font:{size:11}}}},
+};
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+const tabInited = {};
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (!tabInited[name]) { tabInited[name] = true; initTab(name); }
+}
+
+// ── Chart init registry ───────────────────────────────────────────────────────
+function initTab(name) {
+  if (name === 'alerts')      initAlerts();
+  if (name === 'renewals')    initRenewals();
+  if (name === 'spend')       initSpend();
+  if (name === 'utilization') initUtil();
+}
+
+// ── Alert tab ─────────────────────────────────────────────────────────────────
+let alertFilter = 'ALL';
+function initAlerts() {
+  new Chart(document.getElementById('chartAlertBar'), {
+    type: 'bar',
+    data: {
+      labels: ['CRITICAL','HIGH','MEDIUM','LOW'],
+      datasets: [{
+        label: 'Alerts',
+        data: [6, 12, 27, 32],
+        backgroundColor: [C.red+'cc', C.amber+'cc', C.purple+'cc', C.cyan+'cc'],
+        borderColor: [C.red, C.amber, C.purple, C.cyan],
+        borderWidth: 1, borderRadius: 5,
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: { ...chartDefaults.plugins, legend: { display: false } },
+      scales: {
+        x: { ticks: { color: C.muted }, grid: { color: C.border } },
+        y: { ticks: { color: C.muted }, grid: { color: C.border } }
+      }
+    }
+  });
+
+  const typeData = {};
+  ALERTS.forEach(a => typeData[a.type] = (typeData[a.type]||0)+1);
+  new Chart(document.getElementById('chartAlertType'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Renewal','Spend Variance','Utilization'],
+      datasets: [{
+        data: [typeData.RENEWAL||0, typeData.SPEND_VARIANCE||0, typeData.UTILIZATION||0],
+        backgroundColor: [C.amber+'cc', C.red+'cc', C.purple+'cc'],
+        borderColor: [C.amber, C.red, C.purple], borderWidth: 2,
+      }]
+    },
+    options: { ...chartDefaults, cutout: '65%' }
+  });
+
+  renderAlertTable('ALL');
+}
+
+function filterAlerts(filter, btn) {
+  alertFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlertTable(filter);
+}
+
+function renderAlertTable(filter) {
+  const tbody = document.getElementById('alertBody');
+  const rows = ALERTS.filter(a =>
+    filter === 'ALL' || a.severity === filter || a.type === filter
+  );
+  document.getElementById('alertCount').textContent = `Showing ${rows.length} of 77`;
+  tbody.innerHTML = rows.map(a => `
+    <tr>
+      <td><span class="sev-badge sev-${a.severity}">${a.severity}</span></td>
+      <td><span class="type-pill">${a.type.replace('_',' ')}</span></td>
+      <td><strong>${a.vendor}</strong></td>
+      <td style="color:var(--muted)">${a.product}</td>
+      <td>${a.message}</td>
+      <td style="text-align:center">${a.days !== null ? a.days+'d' : '—'}</td>
+      <td>$${(a.value/1000).toFixed(0)}K</td>
+      <td style="color:var(--muted);font-size:.75rem">${a.owner}</td>
+    </tr>`).join('');
+}
+
+// ── Renewals tab ──────────────────────────────────────────────────────────────
+function initRenewals() {
+  new Chart(document.getElementById('chartRenewalBar'), {
+    type: 'bar',
+    data: {
+      labels: RENEWALS.map(r => `${r.vendor} ${r.product}`),
+      datasets: [{
+        label: 'Days to Renewal',
+        data: RENEWALS.map(r => r.days),
+        backgroundColor: RENEWALS.map(r => SEV_COLORS[r.severity] + 'bb'),
+        borderColor: RENEWALS.map(r => SEV_COLORS[r.severity]),
+        borderWidth: 1, borderRadius: 4,
+      }]
+    },
+    options: {
+      ...chartDefaults, indexAxis: 'y',
+      plugins: { ...chartDefaults.plugins, legend: { display: false } },
+      scales: {
+        x: { ticks: { color: C.muted }, grid: { color: C.border }, max: 90 },
+        y: { ticks: { color: C.muted, font: { size: 9 } }, grid: { color: 'transparent' } }
+      }
+    }
+  });
+
+  const windows = [
+    { label: '0–7 days', value: RENEWALS.filter(r=>r.days<=7).reduce((s,r)=>s+r.value,0) },
+    { label: '8–30 days', value: RENEWALS.filter(r=>r.days>7&&r.days<=30).reduce((s,r)=>s+r.value,0) },
+    { label: '31–60 days', value: RENEWALS.filter(r=>r.days>30&&r.days<=60).reduce((s,r)=>s+r.value,0) },
+    { label: '61–90 days', value: RENEWALS.filter(r=>r.days>60).reduce((s,r)=>s+r.value,0) },
+  ];
+  new Chart(document.getElementById('chartRenewalValue'), {
+    type: 'doughnut',
+    data: {
+      labels: windows.map(w=>w.label),
+      datasets: [{
+        data: windows.map(w=>w.value),
+        backgroundColor: [C.red+'cc', C.amber+'cc', C.purple+'cc', C.cyan+'cc'],
+        borderColor: [C.red, C.amber, C.purple, C.cyan], borderWidth: 2,
+      }]
+    },
+    options: { ...chartDefaults, cutout: '60%' }
+  });
+
+  const list = document.getElementById('renewalList');
+  list.innerHTML = RENEWALS.map(r => `
+    <div class="renewal-card ${r.severity}">
+      <div class="days-badge">
+        <div class="days-num" style="color:${SEV_COLORS[r.severity]}">${r.days}</div>
+        <div class="days-label">days</div>
+      </div>
+      <div>
+        <div class="renewal-vendor">${r.vendor}</div>
+        <div class="renewal-product">${r.product} · ${r.dept}</div>
+      </div>
+      <div class="renewal-meta">
+        <div>$${(r.value/1000).toFixed(0)}K/yr</div>
+        ${r.auto ? '<div class="auto-chip">AUTO-RENEW</div>' : ''}
+        <div style="margin-top:2px">${r.notice}d notice</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Spend tab ─────────────────────────────────────────────────────────────────
+function initSpend() {
+  new Chart(document.getElementById('chartSpendLine'), {
+    type: 'line',
+    data: {
+      labels: MONTHS,
+      datasets: [
+        {
+          label: 'Actual Spend',
+          data: MONTHLY_AC,
+          borderColor: C.cyan, backgroundColor: C.cyan + '22',
+          fill: true, tension: 0.3, pointRadius: 3, pointHoverRadius: 5,
+        },
+        {
+          label: 'Budget Forecast',
+          data: MONTHLY_FC,
+          borderColor: C.muted, backgroundColor: 'transparent',
+          borderDash: [5,4], tension: 0.1, pointRadius: 0,
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { ticks: { color: C.muted, maxRotation: 45 }, grid: { color: C.border } },
+        y: {
+          ticks: { color: C.muted, callback: v => '$'+(v/1000).toFixed(0)+'K' },
+          grid: { color: C.border }
+        }
+      },
+      plugins: {
+        ...chartDefaults.plugins,
+        tooltip: { callbacks: { label: ctx => ` $${(ctx.raw/1000).toFixed(1)}K` } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartTopVendors'), {
+    type: 'bar',
+    data: {
+      labels: TOP_VENDORS,
+      datasets: [{
+        label: 'Annual Spend',
+        data: TOP_VENDOR_SPEND,
+        backgroundColor: [
+          C.red,C.amber,C.purple,C.cyan,C.green,
+          C.blue,C.red+'99',C.amber+'99',C.purple+'99',C.cyan+'99'
+        ],
+        borderRadius: 4, borderSkipped: false,
+      }]
+    },
+    options: {
+      ...chartDefaults, indexAxis: 'y',
+      plugins: { ...chartDefaults.plugins, legend: { display: false } },
+      scales: {
+        x: { ticks: { color: C.muted, callback: v => '$'+(v/1000).toFixed(0)+'K' }, grid: { color: C.border } },
+        y: { ticks: { color: C.muted, font: { size: 10 } }, grid: { color: 'transparent' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartCategory'), {
+    type: 'doughnut',
+    data: {
+      labels: CATEGORY_LABELS,
+      datasets: [{
+        data: CATEGORY_SPEND,
+        backgroundColor: [C.cyan+'cc',C.red+'cc',C.purple+'cc',C.green+'cc',
+          C.amber+'cc',C.blue+'cc','#ec4899cc','#f97316cc'],
+        borderColor: [C.cyan,C.red,C.purple,C.green,C.amber,C.blue,'#ec4899','#f97316'],
+        borderWidth: 2,
+      }]
+    },
+    options: { ...chartDefaults, cutout: '55%' }
+  });
+
+  new Chart(document.getElementById('chartForecast'), {
+    type: 'line',
+    data: {
+      labels: FC_MONTHS,
+      datasets: [
+        {
+          label: 'P90 (Upside)',
+          data: FC_P90,
+          borderColor: C.red + '60', backgroundColor: C.red + '15',
+          fill: '+1', tension: 0.3, pointRadius: 3, borderDash: [4,3],
+        },
+        {
+          label: 'P50 (Base)',
+          data: FC_P50,
+          borderColor: C.cyan, backgroundColor: C.cyan + '22',
+          fill: false, tension: 0.3, pointRadius: 4,
+        },
+        {
+          label: 'P10 (Downside)',
+          data: FC_P10,
+          borderColor: C.green + '60', backgroundColor: C.green + '15',
+          fill: '-1', tension: 0.3, pointRadius: 3, borderDash: [4,3],
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { ticks: { color: C.muted }, grid: { color: C.border } },
+        y: {
+          ticks: { color: C.muted, callback: v => '$'+(v/1000).toFixed(0)+'K' },
+          grid: { color: C.border }
+        }
+      }
+    }
+  });
+}
+
+// ── Utilization tab ───────────────────────────────────────────────────────────
+function initUtil() {
+  new Chart(document.getElementById('chartUtilDist'), {
+    type: 'bar',
+    data: {
+      labels: ['< 30%','30–50%','50–70%','70–90%','> 90%'],
+      datasets: [{
+        label: 'Contracts',
+        data: [1, 5, 10, 24, 44],
+        backgroundColor: [C.red+'cc',C.amber+'cc',C.purple+'cc',C.cyan+'cc',C.green+'cc'],
+        borderColor: [C.red,C.amber,C.purple,C.cyan,C.green],
+        borderWidth: 1, borderRadius: 5,
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: { ...chartDefaults.plugins, legend: { display: false } },
+      scales: {
+        x: { ticks: { color: C.muted }, grid: { color: C.border } },
+        y: { ticks: { color: C.muted }, grid: { color: C.border } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartWaste'), {
+    type: 'bar',
+    data: {
+      labels: WASTE_VENDORS.map(w => w[0]),
+      datasets: [{
+        label: 'Annual Waste ($)',
+        data: WASTE_VENDORS.map(w => w[1]),
+        backgroundColor: C.red + 'bb',
+        borderColor: C.red,
+        borderWidth: 1, borderRadius: 4,
+      }]
+    },
+    options: {
+      ...chartDefaults, indexAxis: 'y',
+      plugins: { ...chartDefaults.plugins, legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: C.muted, callback: v => '$'+(v/1000).toFixed(0)+'K' },
+          grid: { color: C.border }
+        },
+        y: { ticks: { color: C.muted, font: { size: 9 } }, grid: { color: 'transparent' } }
+      }
+    }
+  });
+
+  const colors = {CRITICAL:C.red, HIGH:C.amber, MEDIUM:C.purple, LOW:C.cyan};
+  document.getElementById('utilBars').innerHTML = UTIL_ROWS.map(r => `
+    <div class="util-row">
+      <div class="util-label" title="${r.label}">${r.label}</div>
+      <div class="util-track">
+        <div class="util-fill" style="width:${r.rate}%;background:${colors[r.severity]}"></div>
+      </div>
+      <div class="util-pct" style="color:${colors[r.severity]}">${r.rate}%</div>
+    </div>`).join('');
+}
+
+// ── Bootstrap first tab ───────────────────────────────────────────────────────
+tabInited['alerts'] = true;
+initAlerts();
+</script>
+</body>
+</html>
