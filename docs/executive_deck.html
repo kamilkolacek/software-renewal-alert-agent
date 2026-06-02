@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SaaS Portfolio Review — FlowSync · Jun 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+        integrity="sha256-oWAQAKlq7TBggJf9HJnNIOtANJPO9z5I4XEDxfVyU0="
+        crossorigin="anonymous"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: A4 landscape; margin: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0D1117; color: #E6EDF3; }
+
+.slide {
+  width: 100%; min-height: 100vh; padding: 48px 60px;
+  page-break-after: always; page-break-inside: avoid;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.slide-num { position: absolute; top: 20px; right: 28px; font-size: .72rem; color: #8B949E; }
+
+/* Cover */
+.cover { background: linear-gradient(135deg, #0D1117 0%, #1a1f2e 100%);
+  align-items: center; text-align: center; }
+.cover h1 { font-size: 3rem; font-weight: 800; background: linear-gradient(90deg,#00D4FF,#A855F7);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+.cover p { font-size: 1.1rem; color: #8B949E; }
+.cover .date { margin-top: 32px; font-size: .9rem; color: #00D4FF; }
+
+/* Section header */
+.slide-title { font-size: 1.5rem; font-weight: 700; color: #00D4FF;
+  border-bottom: 2px solid #30363D; padding-bottom: 12px; margin-bottom: 24px; }
+.slide-subtitle { font-size: .85rem; color: #8B949E; margin-top: 4px; }
+
+/* KPI row */
+.kpi-row { display: grid; gap: 16px; margin-bottom: 28px; }
+.kpi-row.cols4 { grid-template-columns: repeat(4,1fr); }
+.kpi-row.cols3 { grid-template-columns: repeat(3,1fr); }
+.kpi-box { background: #161B22; border: 1px solid #30363D; border-radius: 10px;
+  padding: 16px; border-top: 3px solid; }
+.kpi-box.cyan { border-top-color: #00D4FF; }
+.kpi-box.red { border-top-color: #FF4757; }
+.kpi-box.amber { border-top-color: #F59E0B; }
+.kpi-box.green { border-top-color: #00FF94; }
+.kpi-box.purple { border-top-color: #A855F7; }
+.kpi-label { font-size: .7rem; color: #8B949E; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.kpi-val { font-size: 1.6rem; font-weight: 700; }
+.kpi-sub { font-size: .72rem; color: #8B949E; margin-top: 2px; }
+.cyan-text { color: #00D4FF; }
+.red-text { color: #FF4757; }
+.amber-text { color: #F59E0B; }
+.green-text { color: #00FF94; }
+.purple-text { color: #A855F7; }
+
+/* Two-col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.chart-box { background: #161B22; border: 1px solid #30363D; border-radius: 10px; padding: 16px; }
+.chart-box h4 { font-size: .78rem; color: #8B949E; text-transform: uppercase; margin-bottom: 12px; }
+.chart-wrap { height: 200px; position: relative; }
+
+/* Table */
+table.deck-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+table.deck-table th { padding: 8px 10px; text-align: left; color: #8B949E;
+  font-size: .68rem; text-transform: uppercase; border-bottom: 1px solid #30363D; background: #161B22; }
+table.deck-table td { padding: 7px 10px; border-bottom: 1px solid #30363D22; }
+table.deck-table tr:hover td { background: #1C2330; }
+.sev { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 700; }
+.sev-C { background: #ff47572a; color: #FF4757; border: 1px solid #ff475740; }
+.sev-H { background: #f59e0b2a; color: #F59E0B; border: 1px solid #f59e0b40; }
+
+/* Bullet list */
+ul.deck-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+ul.deck-list li { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; }
+ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin-top: 2px; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: .68rem; font-weight: 600; }
+.tag-risk { background: #ff47572a; color: #FF4757; }
+.tag-save { background: #00ff942a; color: #00FF94; }
+.tag-watch { background: #f59e0b2a; color: #F59E0B; }
+
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Cover -->
+<div class="slide cover" style="position:relative">
+  <div class="slide-num">1 / 8</div>
+  <h1>SaaS Portfolio Review</h1>
+  <p style="font-size:1.2rem;color:#E6EDF3;margin-top:8px">Software Renewal Alert Agent — Board Briefing</p>
+  <p>FlowSync · 84 Vendors · $2.46M Annual Spend</p>
+  <div class="date">June 2026 · Prepared by: Software Renewal Alert Agent v1.0</div>
+</div>
+
+<!-- Slide 2: Highlights -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">2 / 8</div>
+  <div class="slide-title">Executive Highlights — June 2026</div>
+  <div class="kpi-row cols4">
+    <div class="kpi-box red">
+      <div class="kpi-label">Active Alerts</div>
+      <div class="kpi-val red-text">77</div>
+      <div class="kpi-sub">6 CRITICAL · 12 HIGH</div>
+    </div>
+    <div class="kpi-box amber">
+      <div class="kpi-label">Renewing (30 days)</div>
+      <div class="kpi-val amber-text">7</div>
+      <div class="kpi-sub">$161K value at risk</div>
+    </div>
+    <div class="kpi-box cyan">
+      <div class="kpi-label">Annual SaaS Spend</div>
+      <div class="kpi-val cyan-text">$2.46M</div>
+      <div class="kpi-sub">+3.3% over May forecast</div>
+    </div>
+    <div class="kpi-box red">
+      <div class="kpi-label">License Waste</div>
+      <div class="kpi-val red-text">$150K</div>
+      <div class="kpi-sub">Unused seats/yr</div>
+    </div>
+  </div>
+  <ul class="deck-list">
+    <li><span class="tag tag-risk">URGENT</span> &nbsp;3 Salesforce contracts (Sales/Service/Marketing Cloud) auto-renew within 7 days — immediate decision required</li>
+    <li><span class="tag tag-risk">WATCH</span> &nbsp;Figma (+43%) and Snyk (+35%) are critically over budget this month</li>
+    <li><span class="tag tag-save">SAVE</span> &nbsp;Salesforce Sales Cloud at 44% seat utilization — $28,500/yr recoverable by downsizing</li>
+    <li><span class="tag tag-save">SAVE</span> &nbsp;Total license waste across portfolio: $150,048/yr — opportunity to renegotiate before next renewal cycle</li>
+  </ul>
+</div>
+
+<!-- Slide 3: Renewal Risk -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">3 / 8</div>
+  <div class="slide-title">Renewal Risk — Next 90 Days</div>
+  <div class="two-col">
+    <div>
+      <table class="deck-table">
+        <thead><tr><th>Vendor</th><th>Product</th><th>Days</th><th>Value/yr</th><th>Auto?</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sev sev-C">CRITICAL</span></td><td>Salesforce Sales Cloud</td><td style="color:#FF4757"><strong>3</strong></td><td>$51,300</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-C">CRITICAL</span></td><td>Service Cloud</td><td style="color:#FF4757"><strong>5</strong></td><td>$19,200</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-C">CRITICAL</span></td><td>Marketing Cloud</td><td style="color:#FF4757"><strong>7</strong></td><td>$48,000</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Sales Hub</td><td style="color:#F59E0B"><strong>12</strong></td><td>$19,440</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Mktg Hub</td><td style="color:#F59E0B"><strong>18</strong></td><td>$10,800</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Service Hub</td><td style="color:#F59E0B"><strong>25</strong></td><td>$6,000</td><td style="color:#F59E0B">Yes</td></tr>
+          <tr><td><span class="sev sev-H">HIGH</span></td><td>Datadog Infrastructure</td><td style="color:#F59E0B"><strong>42</strong></td><td>$102,000</td><td style="color:#F59E0B">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-box">
+      <h4>Value at Risk by Window</h4>
+      <div class="chart-wrap"><canvas id="deckRenewal"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Spend Analysis -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">4 / 8</div>
+  <div class="slide-title">Spend Analysis — Jun 2024 to May 2026</div>
+  <div class="chart-box" style="margin-bottom:16px">
+    <h4>Monthly Actuals vs. Forecast</h4>
+    <div class="chart-wrap"><canvas id="deckSpend"></canvas></div>
+  </div>
+  <div class="kpi-row cols3">
+    <div class="kpi-box amber">
+      <div class="kpi-label">May Actual</div>
+      <div class="kpi-val amber-text">$223.7K</div>
+      <div class="kpi-sub">vs $216.5K forecast (+3.3%)</div>
+    </div>
+    <div class="kpi-box cyan">
+      <div class="kpi-label">2024 Annual</div>
+      <div class="kpi-val cyan-text">$2.53M</div>
+      <div class="kpi-sub">Run-rate (annualized)</div>
+    </div>
+    <div class="kpi-box red">
+      <div class="kpi-label">YTD 2026 Overspend</div>
+      <div class="kpi-val red-text">+$33K</div>
+      <div class="kpi-sub">Jan–May vs forecast</div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 5: Top Vendors -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">5 / 8</div>
+  <div class="slide-title">Top 10 Vendors by Annual Spend</div>
+  <div class="two-col">
+    <div class="chart-box">
+      <h4>Annual Spend ($)</h4>
+      <div class="chart-wrap"><canvas id="deckVendors"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <h4>Spend by Category</h4>
+      <div class="chart-wrap"><canvas id="deckCat"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 6: Utilization & Waste -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">6 / 8</div>
+  <div class="slide-title">License Utilization & Waste</div>
+  <div class="kpi-row cols4" style="margin-bottom:20px">
+    <div class="kpi-box green">
+      <div class="kpi-label">Avg Utilization</div>
+      <div class="kpi-val green-text">83.5%</div>
+      <div class="kpi-sub">Portfolio-wide</div>
+    </div>
+    <div class="kpi-box red">
+      <div class="kpi-label">Annual Waste</div>
+      <div class="kpi-val red-text">$150K</div>
+      <div class="kpi-sub">Unused seats</div>
+    </div>
+    <div class="kpi-box amber">
+      <div class="kpi-label">Underutilized Contracts</div>
+      <div class="kpi-val amber-text">16</div>
+      <div class="kpi-sub">Below 80% threshold</div>
+    </div>
+    <div class="kpi-box purple">
+      <div class="kpi-label">Critical Underuse</div>
+      <div class="kpi-val purple-text">6</div>
+      <div class="kpi-sub">Below 50% utilization</div>
+    </div>
+  </div>
+  <div class="chart-box">
+    <h4>Top Vendors by Annual Waste Cost</h4>
+    <div class="chart-wrap"><canvas id="deckWaste"></canvas></div>
+  </div>
+</div>
+
+<!-- Slide 7: Forecast -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">7 / 8</div>
+  <div class="slide-title">6-Month Spend Forecast — Jun–Nov 2026</div>
+  <div class="chart-box" style="margin-bottom:20px">
+    <h4>P10 / P50 / P90 Projection Bands</h4>
+    <div class="chart-wrap"><canvas id="deckForecast"></canvas></div>
+  </div>
+  <div class="kpi-row cols3">
+    <div class="kpi-box cyan">
+      <div class="kpi-label">P50 6-Month Total</div>
+      <div class="kpi-val cyan-text">$1.35M</div>
+      <div class="kpi-sub">Base case forecast</div>
+    </div>
+    <div class="kpi-box red">
+      <div class="kpi-label">P90 (Upside Risk)</div>
+      <div class="kpi-val red-text">$1.46M</div>
+      <div class="kpi-sub">+8% scenario</div>
+    </div>
+    <div class="kpi-box green">
+      <div class="kpi-label">P10 (Downside)</div>
+      <div class="kpi-val green-text">$1.24M</div>
+      <div class="kpi-sub">-8% scenario</div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 8: Actions & Appendix -->
+<div class="slide" style="position:relative">
+  <div class="slide-num">8 / 8</div>
+  <div class="slide-title">Recommended Actions & Next Steps</div>
+  <ul class="deck-list">
+    <li><span class="tag tag-risk">TODAY</span> &nbsp;Decide on Salesforce Sales/Service/Marketing Cloud renewal (3 contracts, $118,500/yr combined, all auto-renew)</li>
+    <li><span class="tag tag-risk">THIS WEEK</span> &nbsp;Review HubSpot suite renewals (12–25 days): negotiate bundle discount or evaluate alternatives</li>
+    <li><span class="tag tag-save">QUICK WIN</span> &nbsp;Downsize Salesforce Sales Cloud from 45 → 20 seats (44% utilization) — saves $28,500/yr</li>
+    <li><span class="tag tag-save">QUICK WIN</span> &nbsp;Reclaim unused Jira/Confluence seats (33%/32% utilization) — combined $6,741/yr waste</li>
+    <li><span class="tag tag-watch">MONITOR</span> &nbsp;Investigate Figma (+43%) and Snyk (+35%) spend spikes — root cause analysis needed</li>
+    <li><span class="tag tag-watch">PLAN</span> &nbsp;Begin Datadog renewal negotiation (42 days, $102K/yr) — multi-product leverage with APM + Log Mgmt</li>
+    <li><span class="tag tag-save">STRATEGIC</span> &nbsp;Audit all 44 contracts with >90% utilization for potential expansion needs before renewal</li>
+  </ul>
+  <div style="margin-top:24px;padding:12px 16px;background:#161B22;border-radius:8px;font-size:.75rem;color:#8B949E;border-left:3px solid #00D4FF">
+    <strong style="color:#00D4FF">Disclaimer:</strong> All data is synthetic (seed=42). Not for financial reporting or investor communications.
+    Agent forecasts are advisory only — all renewal decisions require human review per HUMAN_IN_THE_LOOP.md.
+  </div>
+</div>
+
+<script>
+const C = { cyan:'#00D4FF', purple:'#A855F7', green:'#00FF94', amber:'#F59E0B', red:'#FF4757', muted:'#8B949E', border:'#30363D' };
+const opts = { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:C.muted,font:{size:10}}}},
+  scales:{x:{ticks:{color:C.muted},grid:{color:C.border}},y:{ticks:{color:C.muted},grid:{color:C.border}}} };
+
+new Chart(document.getElementById('deckRenewal'), {
+  type:'doughnut',
+  data:{ labels:['0–7d ($118K)','8–30d ($43K)','31–60d ($158K)','61–90d ($176K)'],
+    datasets:[{data:[118500,43440,162240,176700],backgroundColor:[C.red+'cc',C.amber+'cc',C.purple+'cc',C.cyan+'cc'],
+      borderColor:[C.red,C.amber,C.purple,C.cyan],borderWidth:2}] },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'60%',
+    plugins:{legend:{labels:{color:C.muted,font:{size:10}},position:'bottom'}} }
+});
+
+const MONTHS = ['Jun24','Jul24','Aug24','Sep24','Oct24','Nov24','Dec24','Jan25','Feb25','Mar25','Apr25','May25','Jun25','Jul25','Aug25','Sep25','Oct25','Nov25','Dec25','Jan26','Feb26','Mar26','Apr26','May26'];
+new Chart(document.getElementById('deckSpend'), {
+  type:'line',
+  data:{ labels:MONTHS, datasets:[
+    {label:'Actual',data:[207646,208826,211879,211744,213542,213189,214823,214718,211382,219776,215613,215241,216291,216256,215179,221364,219232,220511,219937,220886,220331,222541,220926,223693],
+     borderColor:C.cyan,backgroundColor:C.cyan+'22',fill:true,tension:0.3,pointRadius:0},
+    {label:'Forecast',data:[205049,205049,205049,206689,206689,206689,208330,208330,208330,209970,209970,209970,211611,211611,211611,213251,213251,213251,214891,214891,214891,216532,216532,216532],
+     borderColor:C.muted,borderDash:[4,3],tension:0.1,pointRadius:0}
+  ]},
+  options:{ ...opts, scales:{ x:{ticks:{color:C.muted,maxRotation:45,font:{size:8}},grid:{color:C.border}},
+    y:{ticks:{color:C.muted,callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:C.border}} } }
+});
+
+new Chart(document.getElementById('deckVendors'), {
+  type:'bar',
+  data:{ labels:['SAP','AWS','Workday','Snowflake','Splunk','Datadog','GCP','Marketo','Gainsight','Salesforce'],
+    datasets:[{label:'Annual Spend',data:[288000,222000,216000,168000,144000,102000,76800,67200,57600,51300],
+      backgroundColor:C.cyan+'99',borderColor:C.cyan,borderWidth:1,borderRadius:3}] },
+  options:{ ...opts, indexAxis:'y', plugins:{...opts.plugins,legend:{display:false}},
+    scales:{ x:{ticks:{color:C.muted,callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:C.border}},
+      y:{ticks:{color:C.muted,font:{size:9}},grid:{color:'transparent'}} } }
+});
+
+new Chart(document.getElementById('deckCat'), {
+  type:'doughnut',
+  data:{ labels:['Cloud Infra','ERP','HR Mgmt','Data Whse','SIEM','Mktg Auto','Monitoring','Cust Success'],
+    datasets:[{data:[349200,288000,222930,168000,144000,126000,102000,100800],
+      backgroundColor:[C.cyan+'cc',C.red+'cc',C.purple+'cc',C.green+'cc',C.amber+'cc','#3B82F6cc','#ec4899cc','#f97316cc'],
+      borderWidth:2}] },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'50%',
+    plugins:{legend:{labels:{color:C.muted,font:{size:9}},position:'bottom'}} }
+});
+
+new Chart(document.getElementById('deckWaste'), {
+  type:'bar',
+  data:{ labels:['Salesforce Sales','Gong Platform','Zendesk Suite','MS365','Google WS','Outreach','Zoom','SF Service','Slack','Jira'],
+    datasets:[{data:[28500,10800,9612,7656,7344,6000,5760,4800,4320,3912],
+      backgroundColor:C.red+'99',borderColor:C.red,borderWidth:1,borderRadius:3}] },
+  options:{ ...opts, indexAxis:'y', plugins:{...opts.plugins,legend:{display:false}},
+    scales:{ x:{ticks:{color:C.muted,callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:C.border}},
+      y:{ticks:{color:C.muted,font:{size:9}},grid:{color:'transparent'}} } }
+});
+
+new Chart(document.getElementById('deckForecast'), {
+  type:'line',
+  data:{ labels:['Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26'], datasets:[
+    {label:'P90',data:[242240,242891,243543,244194,244845,245497],borderColor:C.red+'60',borderDash:[4,3],pointRadius:3,tension:0.3},
+    {label:'P50 (Base)',data:[224296,224899,225503,226106,226709,227312],borderColor:C.cyan,backgroundColor:C.cyan+'22',fill:false,tension:0.3,pointRadius:4,borderWidth:2},
+    {label:'P10',data:[206353,206908,207462,208017,208572,209127],borderColor:C.green+'60',borderDash:[4,3],pointRadius:3,tension:0.3}
+  ]},
+  options:{ ...opts, scales:{
+    x:{ticks:{color:C.muted},grid:{color:C.border}},
+    y:{ticks:{color:C.muted,callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:C.border}}
+  }}
+});
+</script>
+</body>
+</html>
