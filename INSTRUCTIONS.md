@@ -16,7 +16,7 @@ No Node.js, no npm, no build step, no API keys.
 ## 1. Clone
 
 ```bash
-git clone https://github.com/t4hdqm4ckx-cell/software-renewal-alert-agent.git
+git clone https://github.com/kamilkolacek/software-renewal-alert-agent.git
 cd software-renewal-alert-agent
 ```
 

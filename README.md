@@ -74,7 +74,7 @@ software-renewal-alert-agent/
 ## Quick Start
 
 ```bash
-git clone https://github.com/t4hdqm4ckx-cell/software-renewal-alert-agent.git
+git clone https://github.com/kamilkolacek/software-renewal-alert-agent.git
 cd software-renewal-alert-agent
 
 # Open interactive dashboard (no setup required)
