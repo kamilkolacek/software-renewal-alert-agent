@@ -40,10 +40,10 @@ The dashboard is self-contained — all data is embedded inline. Internet needed
 
 ## 3. Install Agent Dependencies (Optional)
 
-Only needed to regenerate data or run the agent modules.
+Only needed to regenerate data, run the agent modules or run the tests.
 
 ```bash
-pip install openpyxl>=3.1
+pip install "openpyxl>=3.1"
 ```
 
 ---
@@ -181,7 +181,7 @@ make all        — Full pipeline: data → validate → outputs → test
 - Run tests from repo root, not from `agent/tests/`
 
 **openpyxl not found**
-- Run: `pip install openpyxl>=3.1`
+- Run: `pip install "openpyxl>=3.1"`
 
 ---
 

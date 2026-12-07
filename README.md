@@ -80,8 +80,8 @@ cd software-renewal-alert-agent
 # Open interactive dashboard (no setup required)
 open dashboard/index.html
 
-# Install dependencies (only needed to regenerate data or outputs)
-pip install openpyxl>=3.1
+# Install dependencies (only needed to regenerate data or outputs, or run tests)
+pip install "openpyxl>=3.1"
 
 # Regenerate all outputs
 make all
