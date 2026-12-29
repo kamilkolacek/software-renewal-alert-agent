@@ -71,12 +71,19 @@ def test_monthly_summary_vendor_count():
     assert s["total_vendors"] == 3
 
 
+def test_renewal_narrative_no_warning_when_text_no():
+    c = _contract(days_out=5)
+    c["auto_renew"] = "No"
+    n = renewal_narrative(c, days=5)
+    assert "auto-renews" not in n.lower()
+
+
 if __name__ == "__main__":
     tests = [test_renewal_narrative_mentions_vendor, test_renewal_narrative_mentions_days,
              test_renewal_narrative_auto_renew_warning, test_spend_narrative_mentions_direction,
              test_spend_narrative_underspend, test_utilization_narrative_mentions_waste,
              test_monthly_summary_has_keys, test_monthly_summary_empty,
-             test_monthly_summary_vendor_count]
+             test_monthly_summary_vendor_count, test_renewal_narrative_no_warning_when_text_no]
     passed = 0
     for t in tests:
         try:

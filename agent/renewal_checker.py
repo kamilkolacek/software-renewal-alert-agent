@@ -2,6 +2,8 @@
 from datetime import date
 from typing import Dict, Any, Optional
 
+from data_loader import parse_flag
+
 
 WINDOWS = {
     "CRITICAL": 7,
@@ -39,7 +41,7 @@ class RenewalChecker:
 
     def auto_renew_risk(self, contract: Dict[str, Any]) -> bool:
         """True if auto-renew is active and renewal is within notice period."""
-        if not contract.get("auto_renew"):
+        if not parse_flag(contract.get("auto_renew")):
             return False
         days = self.days_to_renewal(contract)
         notice = contract.get("notice_days", 30)

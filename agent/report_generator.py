@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
-from data_loader import DataLoader
+from data_loader import DataLoader, parse_flag
 from renewal_checker import RenewalChecker
 from spend_analyzer import SpendAnalyzer
 from utilization_tracker import UtilizationTracker
@@ -123,7 +123,7 @@ def write_renewal_calendar(contracts: list, path: str):
             c["renewal_date"].isoformat() if hasattr(c.get("renewal_date"), "isoformat") else str(c.get("renewal_date", "")),
             c.get("days_to_renewal", ""),
             severity,
-            "Yes" if c.get("auto_renew") else "No",
+            "Yes" if parse_flag(c.get("auto_renew")) else "No",
             c.get("notice_days", ""),
             round(c.get("annual_value", 0), 2),
             c.get("department", ""),

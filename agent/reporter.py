@@ -2,12 +2,14 @@
 from typing import List, Dict, Any, Optional
 from datetime import date
 
+from data_loader import parse_flag
+
 
 def renewal_narrative(contract: Dict[str, Any], days: Optional[int] = None) -> str:
     vendor = contract.get("vendor", "Unknown")
     product = contract.get("product", "")
     value = contract.get("annual_value", 0) or 0
-    auto = contract.get("auto_renew", False)
+    auto = parse_flag(contract.get("auto_renew", False))
     notice = contract.get("notice_days", 30)
     d = days if days is not None else contract.get("days_to_renewal")
 
