@@ -4,6 +4,34 @@ from datetime import date
 from typing import List, Dict, Any
 
 
+_TRUE_FLAGS = {"yes", "y", "true", "t", "1", "on"}
+_FALSE_FLAGS = {"no", "n", "false", "f", "0", "off", ""}
+
+
+def parse_flag(value: Any) -> bool:
+    """Read a Yes/No flag from the register as a real bool.
+
+    The workbook stores flags such as ``auto_renew`` as the text "Yes" or "No".
+    Any non-empty string is truthy in Python, so ``if contract["auto_renew"]``
+    treated "No" as yes. This accepts bools, numbers, None and the common text
+    forms ("Yes"/"No", "Y"/"N", "True"/"False", "1"/"0", any case or padding)
+    and raises ValueError on anything else, so bad data is caught, not guessed.
+    """
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in _TRUE_FLAGS:
+            return True
+        if text in _FALSE_FLAGS:
+            return False
+    raise ValueError(f"Unrecognised yes/no value: {value!r}")
+
+
 class DataLoader:
     def __init__(self, path: str = "data/software_contracts.xlsx"):
         self.path = path
@@ -24,6 +52,8 @@ class DataLoader:
                 if isinstance(c.get(field), str):
                     from datetime import datetime
                     c[field] = datetime.strptime(c[field], "%Y-%m-%d").date()
+            if "auto_renew" in c:
+                c["auto_renew"] = parse_flag(c["auto_renew"])
 
         # Build monthly index keyed by contract_id
         monthly_index: Dict[str, List[Dict]] = {}

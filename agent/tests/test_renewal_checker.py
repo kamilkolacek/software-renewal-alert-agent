@@ -67,12 +67,26 @@ def test_upcoming_sorted_by_urgency():
     assert days == sorted(days)
 
 
+def test_auto_renew_risk_text_no_is_false():
+    # The register stores the flag as text; "No" must not count as auto-renew.
+    c = _contract(15, notice=30)
+    c["auto_renew"] = "No"
+    assert checker.auto_renew_risk(c) is False
+
+
+def test_auto_renew_risk_text_yes_is_true():
+    c = _contract(15, notice=30)
+    c["auto_renew"] = "Yes"
+    assert checker.auto_renew_risk(c) is True
+
+
 if __name__ == "__main__":
     tests = [test_days_to_renewal_correct, test_days_to_renewal_zero,
              test_severity_critical, test_severity_high, test_severity_medium,
              test_severity_low, test_severity_none_beyond_90,
              test_auto_renew_risk_true, test_auto_renew_risk_false_no_auto,
-             test_upcoming_sorted_by_urgency]
+             test_upcoming_sorted_by_urgency,
+             test_auto_renew_risk_text_no_is_false, test_auto_renew_risk_text_yes_is_true]
     passed = 0
     for t in tests:
         try:
