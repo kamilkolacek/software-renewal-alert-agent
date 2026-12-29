@@ -8,6 +8,14 @@
 
 ---
 
+## Watch It Run
+
+**[Watch the narrated step-by-step video (2 min 12 s)](media/Software%20Renewal%20Alert%20Agent%20Step-by-Step%20Video.mp4)**
+
+The agent works through one portfolio run for FlowSync, a fictional company, as of June 1, 2026: it loads the contract register, finds renewals in the next 30 to 90 days, compares May spend with budget, counts unused seats, ranks the alerts, forecasts six months of spend and writes the Excel reports for people to review. The screens are mock-ups of the repo's synthetic sample data, every figure comes from a fresh run of the agent's own modules, and contract-owner emails are masked. Narration by the open-source Kokoro voice model (Apache 2.0).
+
+---
+
 ## What It Does
 
 The Software Renewal Alert Agent monitors your SaaS portfolio and fires alerts across three dimensions:
