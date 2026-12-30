@@ -66,6 +66,7 @@ table.deck-table tr:hover td { background: #1C2330; }
 .sev { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 700; }
 .sev-C { background: #ff47572a; color: #FF4757; border: 1px solid #ff475740; }
 .sev-H { background: #f59e0b2a; color: #F59E0B; border: 1px solid #f59e0b40; }
+.sev-M { background: #a855f72a; color: #A855F7; border: 1px solid #a855f740; }
 
 /* Bullet list */
 ul.deck-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
@@ -107,7 +108,7 @@ ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin
     <div class="kpi-box amber">
       <div class="kpi-label">Renewing (30 days)</div>
       <div class="kpi-val amber-text">7</div>
-      <div class="kpi-sub">$161K value at risk</div>
+      <div class="kpi-sub">$162K value at risk</div>
     </div>
     <div class="kpi-box cyan">
       <div class="kpi-label">Annual SaaS Spend</div>
@@ -143,7 +144,7 @@ ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin
           <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Sales Hub</td><td style="color:#F59E0B"><strong>12</strong></td><td>$19,440</td><td style="color:#F59E0B">Yes</td></tr>
           <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Mktg Hub</td><td style="color:#F59E0B"><strong>18</strong></td><td>$10,800</td><td>No</td></tr>
           <tr><td><span class="sev sev-H">HIGH</span></td><td>HubSpot Service Hub</td><td style="color:#F59E0B"><strong>25</strong></td><td>$6,000</td><td style="color:#F59E0B">Yes</td></tr>
-          <tr><td><span class="sev sev-H">HIGH</span></td><td>Datadog Infrastructure</td><td style="color:#F59E0B"><strong>42</strong></td><td>$102,000</td><td>No</td></tr>
+          <tr><td><span class="sev sev-M">MEDIUM</span></td><td>Datadog Infrastructure</td><td style="color:#F59E0B"><strong>42</strong></td><td>$102,000</td><td>No</td></tr>
         </tbody>
       </table>
     </div>
@@ -175,7 +176,7 @@ ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin
     </div>
     <div class="kpi-box red">
       <div class="kpi-label">YTD 2026 Overspend</div>
-      <div class="kpi-val red-text">+$33K</div>
+      <div class="kpi-val red-text">+$29K</div>
       <div class="kpi-sub">Jan–May vs forecast</div>
     </div>
   </div>
@@ -184,7 +185,7 @@ ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin
 <!-- Slide 5: Top Vendors -->
 <div class="slide" style="position:relative">
   <div class="slide-num">5 / 8</div>
-  <div class="slide-title">Top 10 Vendors by Annual Spend</div>
+  <div class="slide-title">Top 10 Contracts by Annual Spend</div>
   <div class="two-col">
     <div class="chart-box">
       <h4>Annual Spend ($)</h4>
@@ -214,13 +215,13 @@ ul.deck-list li::before { content: '▸'; color: #00D4FF; flex-shrink: 0; margin
     </div>
     <div class="kpi-box amber">
       <div class="kpi-label">Underutilized Contracts</div>
-      <div class="kpi-val amber-text">16</div>
+      <div class="kpi-val amber-text">31</div>
       <div class="kpi-sub">Below 80% threshold</div>
     </div>
     <div class="kpi-box purple">
-      <div class="kpi-label">Critical Underuse</div>
+      <div class="kpi-label">Low Utilization</div>
       <div class="kpi-val purple-text">6</div>
-      <div class="kpi-sub">Below 50% utilization</div>
+      <div class="kpi-sub">Below 50% (1 critical, 5 high)</div>
     </div>
   </div>
   <div class="chart-box">
@@ -282,7 +283,7 @@ const opts = { responsive:true, maintainAspectRatio:false, plugins:{legend:{labe
 
 new Chart(document.getElementById('deckRenewal'), {
   type:'doughnut',
-  data:{ labels:['0–7d ($118K)','8–30d ($43K)','31–60d ($158K)','61–90d ($176K)'],
+  data:{ labels:['0–7d ($118K)','8–30d ($43K)','31–60d ($162K)','61–90d ($177K)'],
     datasets:[{data:[118500,43440,162240,176700],backgroundColor:[C.red+'cc',C.amber+'cc',C.purple+'cc',C.cyan+'cc'],
       borderColor:[C.red,C.amber,C.purple,C.cyan],borderWidth:2}] },
   options:{ responsive:true, maintainAspectRatio:false, cutout:'60%',
