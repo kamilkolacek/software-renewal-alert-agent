@@ -263,7 +263,7 @@ table.alert-table tr:hover td{background:var(--surface2)}
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">Value at Risk (30d)</div>
-      <div class="kpi-value" style="color:var(--red)">$161K</div>
+      <div class="kpi-value" style="color:var(--red)">$162K</div>
       <div class="kpi-sub">Annual value renewing in 30 days</div>
     </div>
     <div class="kpi-card amber">
@@ -317,7 +317,7 @@ table.alert-table tr:hover td{background:var(--surface2)}
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">YTD Overspend</div>
-      <div class="kpi-value" style="color:var(--red)">+$174K</div>
+      <div class="kpi-value" style="color:var(--red)">+$29K</div>
       <div class="kpi-sub">vs forecast Jan–May 2026</div>
     </div>
     <div class="kpi-card purple">
@@ -341,7 +341,7 @@ table.alert-table tr:hover td{background:var(--surface2)}
 
   <div class="section-grid">
     <div class="chart-card">
-      <h3><span>🏆</span> Top 10 Vendors by Annual Spend</h3>
+      <h3><span>🏆</span> Top 10 Contracts by Annual Spend</h3>
       <div class="chart-wrap tall">
         <canvas id="chartTopVendors"></canvas>
       </div>
@@ -415,7 +415,7 @@ table.alert-table tr:hover td{background:var(--surface2)}
   <div class="full-card">
     <div class="section-head" style="margin-bottom:14px">
       <h2>License Utilization — Underperforming Contracts</h2>
-      <span class="count-chip">16 flagged</span>
+      <span class="count-chip">16 below 70%</span>
     </div>
     <div class="util-bar-wrap" id="utilBars"></div>
   </div>
@@ -456,17 +456,21 @@ const WASTE_VENDORS = [["Salesforce Sales Cloud",28500],["Gong Platform",10800],
 
 const UTIL_ROWS = [
   {label:'Calendly Teams',rate:24,severity:'CRITICAL'},
-  {label:'Salesforce Sales Cloud',rate:44,severity:'HIGH'},
-  {label:'HubSpot Service Hub',rate:40,severity:'HIGH'},
-  {label:'Jira Software Standard',rate:33,severity:'HIGH'},
   {label:'Confluence Standard',rate:32,severity:'HIGH'},
+  {label:'Jira Software Standard',rate:33,severity:'HIGH'},
+  {label:'HubSpot Service Hub',rate:40,severity:'HIGH'},
   {label:'Zendesk Suite Growth',rate:40,severity:'HIGH'},
-  {label:'Asana Business',rate:55,severity:'MEDIUM'},
-  {label:'Monday.com Pro',rate:58,severity:'MEDIUM'},
-  {label:'Tableau Creator',rate:60,severity:'MEDIUM'},
-  {label:'Outreach Standard',rate:50,severity:'HIGH'},
-  {label:'Adobe Creative Teams',rate:63,severity:'MEDIUM'},
-  {label:'Figma Organization',rate:67,severity:'MEDIUM'},
+  {label:'Salesforce Sales Cloud',rate:44,severity:'HIGH'},
+  {label:'DocuSign Business Pro',rate:50,severity:'MEDIUM'},
+  {label:'Google Workspace Business Plus',rate:53,severity:'MEDIUM'},
+  {label:'Linear Business',rate:54,severity:'MEDIUM'},
+  {label:'Gong Platform',rate:55,severity:'MEDIUM'},
+  {label:'Microsoft 365 Business Premium',rate:60,severity:'MEDIUM'},
+  {label:'Freshdesk Growth',rate:62,severity:'MEDIUM'},
+  {label:'PagerDuty Business',rate:64,severity:'MEDIUM'},
+  {label:'Loom Business',rate:66,severity:'MEDIUM'},
+  {label:'Slack Business+',rate:67,severity:'MEDIUM'},
+  {label:'Zoom Business',rate:67,severity:'MEDIUM'},
 ];
 
 // ── Colors ────────────────────────────────────────────────────────────────────

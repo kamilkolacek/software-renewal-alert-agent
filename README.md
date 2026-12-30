@@ -36,11 +36,11 @@ The Software Renewal Alert Agent monitors your SaaS portfolio and fires alerts a
 | Contracts monitored | 84 |
 | Months of spend data | 24 (Jun 2024 – May 2026) |
 | Dataset rows | 2,016 |
-| Total annual SaaS spend | ~$1.47M |
-| Active alerts (May 2026) | 18 |
-| CRITICAL alerts | 3 |
-| HIGH alerts | 7 |
-| Avg. license utilization | 74% |
+| Total annual SaaS spend | ~$2.46M |
+| Active alerts (Jun 1, 2026 run) | 77 |
+| CRITICAL alerts | 6 |
+| HIGH alerts | 12 |
+| Avg. license utilization | 83% |
 
 ---
 
