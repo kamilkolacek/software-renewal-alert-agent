@@ -67,6 +67,7 @@ software-renewal-alert-agent/
 │   └── index.html              # Interactive dark-mode dashboard
 ├── docs/
 │   └── executive_deck.html     # Board-ready presentation
+├── client docs/                # Memos, board and pitch decks, dashboard PDF, guide
 ├── outputs/                    # All generated reports
 │   ├── vendor_spend_report.xlsx
 │   ├── renewal_calendar.xlsx
@@ -108,6 +109,12 @@ The interactive dashboard (`dashboard/index.html`) is fully self-contained — o
 - **Renewals** — 90-day renewal calendar with contract details
 - **Spend** — Monthly actuals vs forecast by vendor and category
 - **Utilization** — License efficiency heatmap and waste analysis
+
+---
+
+## Client docs
+
+[`client docs/`](client%20docs/) holds consulting materials built from a fresh run on the sample data, each as a PDF: an executive memo to the CFO, a controls and risk memo, a board presentation, a two-page renewal dashboard, a client pitch deck with a 4-week pilot, and an overview and instructions guide. The decks are also editable PowerPoint, and the folder's README lists the differences found between the run and figures elsewhere in the repository.
 
 ---
 
